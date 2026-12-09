@@ -96,10 +96,17 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (existing) {
+    let trackingToken: string | null = null;
+    try {
+      trackingToken = createBookingTrackToken(existing.booking_number);
+    } catch {
+      trackingToken = null;
+    }
+
     return NextResponse.json({
       duplicate: true,
       booking: existing,
-      trackingToken: createBookingTrackToken(existing.booking_number),
+      ...(trackingToken ? { trackingToken } : {}),
       smsStatus: "sent",
     });
   }
@@ -210,10 +217,17 @@ export async function POST(request: NextRequest) {
     },
   });
 
+  let trackingToken: string | null = null;
+  try {
+    trackingToken = createBookingTrackToken(inserted.booking_number);
+  } catch {
+    trackingToken = null;
+  }
+
   return NextResponse.json(
     {
       booking: inserted,
-      trackingToken: createBookingTrackToken(inserted.booking_number),
+      ...(trackingToken ? { trackingToken } : {}),
       smsStatus: adminSms.status,
     },
     { status: 201 }

@@ -45,7 +45,7 @@ interface BookingResult {
     preferred_date: string | null;
     time_slot: string | null;
   };
-  trackingToken: string;
+  trackingToken?: string | null;
   smsStatus: "sent" | "failed" | "not_configured" | "pending";
 }
 
@@ -211,9 +211,9 @@ export function BookingForm({
 
   if (confirmation) {
     const whatsappMessage = `Hello, I have booked a TV service. Booking ID: ${confirmation.booking.booking_number} Service: ${confirmation.booking.service_name} My name: ${confirmation.booking.full_name}`;
-    const trackHref = `/book-service?track=${encodeURIComponent(
-      confirmation.trackingToken
-    )}`;
+    const trackHref = confirmation.trackingToken
+      ? `/book-service?track=${encodeURIComponent(confirmation.trackingToken)}`
+      : null;
 
     return (
       <div className="rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-10">
@@ -281,9 +281,11 @@ export function BookingForm({
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             Send Details on WhatsApp
           </a>
-          <Link href={trackHref} className="apple-pill-btn px-5 py-3 text-sm">
-            Track This Booking
-          </Link>
+          {trackHref && (
+            <Link href={trackHref} className="apple-pill-btn px-5 py-3 text-sm">
+              Track This Booking
+            </Link>
+          )}
           {isAuthenticated && (
             <Link href="/my-bookings" className="apple-link px-2 text-sm font-medium">
               Go to My Bookings ›

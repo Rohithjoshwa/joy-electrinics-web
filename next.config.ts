@@ -2,22 +2,30 @@ import path from "path";
 import type { NextConfig } from "next";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-let supabaseHost = "*.supabase.co";
+let supabaseHost = "";
 try {
   if (supabaseUrl) {
     supabaseHost = new URL(supabaseUrl).host;
   }
 } catch {
-  // Keep wildcard fallback when NEXT_PUBLIC_SUPABASE_URL is not yet configured
+  // Ignore invalid URL at build time
+}
+
+const supabaseImgSources = ["https://*.supabase.co"];
+const supabaseConnectSources = ["https://*.supabase.co", "wss://*.supabase.co"];
+if (supabaseHost && !supabaseHost.endsWith(".supabase.co")) {
+  supabaseImgSources.push(`https://${supabaseHost}`);
+  supabaseConnectSources.push(`https://${supabaseHost}`, `wss://${supabaseHost}`);
 }
 
 const cspDirectives = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://${supabaseHost}`,
+  `img-src 'self' data: blob: ${supabaseImgSources.join(" ")}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost}`,
+  `connect-src 'self' ${supabaseConnectSources.join(" ")} https://vitals.vercel-insights.com`,
+  "worker-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

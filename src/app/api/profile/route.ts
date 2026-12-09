@@ -9,16 +9,9 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
 
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { code: "not_configured", error: "Database is not configured." },
-      { status: 503 }
-    );
-  }
-
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
-    return NextResponse.json({ error: "Auth unavailable." }, { status: 503 });
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
   const {
@@ -27,6 +20,13 @@ export async function PATCH(request: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { code: "not_configured", error: "Database is not configured." },
+      { status: 503 }
+    );
   }
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;

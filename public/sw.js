@@ -1,6 +1,13 @@
-const CACHE_NAME = "joy-electronics-v1";
+const CACHE_NAME = "joy-electronics-v2";
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = ["/", "/offline", "/services", "/contact", "/icons/icon.svg"];
+const BYPASS_PREFIXES = ["/admin", "/api", "/auth", "/profile", "/my-bookings"];
+
+function shouldBypass(pathname) {
+  return BYPASS_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -26,9 +33,8 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) {
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
+  if (shouldBypass(url.pathname)) return;
 
   if (event.request.mode === "navigate") {
     event.respondWith(

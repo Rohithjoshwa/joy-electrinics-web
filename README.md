@@ -25,6 +25,16 @@ Open `http://localhost:3000`.
 - `npm run start` — Start production server
 - `npm run typecheck` — Run `tsc --noEmit`
 - `npm run lint` — Run ESLint
+- `npm test` — Run unit tests (`node --test`)
+
+### Guest Booking Tracking Secret (`BOOKING_TRACK_SECRET`)
+Guest booking tracking links (`/book-service?track=...`) are signed with HMAC-SHA256 using `BOOKING_TRACK_SECRET` (minimum 32 characters).
+- Generate a secret:
+  ```bash
+  openssl rand -hex 32
+  ```
+- Set `BOOKING_TRACK_SECRET=<generated-hex>` in `.env.local` and in your Vercel Environment Variables.
+- In production (`NODE_ENV=production`), if `BOOKING_TRACK_SECRET` is missing or shorter than 32 characters, token creation fails with `"Not configured"` and `POST /api/bookings` omits the tracking link instead of issuing insecure tokens. In development, a clear warning is logged and a fixed dev-only secret is used.
 
 ---
 
